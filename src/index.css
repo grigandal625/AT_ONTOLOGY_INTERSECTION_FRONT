@@ -1,0 +1,138 @@
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+    Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  background: #f5f5f5;
+}
+
+.main-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.main-header-title {
+  color: rgba(255, 255, 255, 0.95) !important;
+  white-space: nowrap;
+  font-size: 16px;
+}
+
+.main-menu {
+  flex: 1;
+  min-width: 0;
+}
+
+.page-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.tree-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tree-title-label {
+  color: rgba(0, 0, 0, 0.88);
+  font-weight: 500;
+  opacity: 1;
+}
+
+.matrix-table .ant-table-cell {
+  vertical-align: top;
+}
+
+.score-cell-value {
+  display: inline-block;
+  min-width: 28px;
+  padding: 0 2px;
+  text-align: center;
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: rgba(0, 0, 0, 0.28);
+  text-underline-offset: 2px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.score-cell-value:hover {
+  color: #1677ff;
+}
+
+.matrix-print-value {
+  display: inline-block;
+  min-width: 28px;
+  text-align: center;
+}
+
+.matrix-print-mode .ant-table-thead > tr > th,
+.matrix-print-mode .ant-table-tbody > tr > td {
+  border: 2px solid #000 !important;
+  color: #000;
+}
+
+.matrix-print-mode .ant-table table {
+  border-collapse: collapse !important;
+}
+
+.matrix-print-mode .ant-table-content,
+.matrix-print-mode .ant-table-body {
+  overflow: visible !important;
+  max-height: none !important;
+}
+
+.links-print-mode .constructs-card,
+.links-print-mode .matrix-card,
+.links-print-mode .generation-card {
+  display: none !important;
+}
+
+.links-print-mode .ant-table-thead > tr > th,
+.links-print-mode .ant-table-tbody > tr > td {
+  border: 2px solid #000 !important;
+  color: #000;
+}
+
+.links-print-mode .ant-table table {
+  border-collapse: collapse !important;
+}
+
+.links-print-mode .ant-table-content,
+.links-print-mode .ant-table-body {
+  overflow: visible !important;
+  max-height: none !important;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .page-container {
+    max-width: none;
+    padding: 0;
+  }
+
+  .ant-card {
+    box-shadow: none;
+    border: none;
+  }
+
+  .matrix-page .ant-table-thead > tr > th,
+  .matrix-page .ant-table-tbody > tr > td {
+    border: 2px solid #000 !important;
+    color: #000;
+  }
+
+  .matrix-page .ant-table table {
+    border-collapse: collapse !important;
+  }
+
+  .matrix-page .ant-table-content,
+  .matrix-page .ant-table-body {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+}
