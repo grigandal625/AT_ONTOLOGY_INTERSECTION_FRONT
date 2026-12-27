@@ -1,6 +1,21 @@
 import { apiFetch } from "./client";
 import type { OperationResult } from "../types/api";
-import type { PreviewPayload, SavePayload, SavedOntology } from "../types/api";
+import type {
+  PreviewPayload,
+  SavePayload,
+  SavedOntology,
+  SelectionStats,
+} from "../types/api";
+
+export function getSelectionStats(payload: {
+  ontology_model_name: string;
+  ontology_ids: string[];
+}): Promise<SelectionStats> {
+  return apiFetch<SelectionStats>("/api/selection-stats/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
 
 export function previewOperation(
   payload: PreviewPayload,

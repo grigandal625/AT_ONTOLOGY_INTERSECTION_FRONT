@@ -77,6 +77,44 @@ export interface PropertySelectionItem {
   property_definition_ids: string[];
 }
 
+export interface SelectionVertexTypeCount {
+  vertex_type_id: string;
+  vertex_type_name: string;
+  model_name: string;
+  count: number;
+}
+
+export interface SelectionRelationshipTypeCount {
+  relationship_type_id: string;
+  relationship_type_name: string;
+  model_name: string;
+  count: number;
+}
+
+export interface SelectionOntologyStats {
+  ontology_id: string;
+  ontology_name: string;
+  vertices: number;
+  relationships: number;
+}
+
+export interface SelectionLimitExceeded {
+  kind: string;
+  count: number;
+  limit: number;
+}
+
+export interface SelectionStats {
+  mode: "hierarchy" | "flat";
+  limits: { max_vertices: number; max_relationships: number };
+  totals: { vertices: number; relationships: number };
+  by_vertex_type: SelectionVertexTypeCount[];
+  by_relationship_type: SelectionRelationshipTypeCount[];
+  per_ontology: SelectionOntologyStats[];
+  exceeds: boolean;
+  exceeded: SelectionLimitExceeded[];
+}
+
 export interface PreviewPayload {
   ontology_model_name: string;
   ontology_ids: string[];

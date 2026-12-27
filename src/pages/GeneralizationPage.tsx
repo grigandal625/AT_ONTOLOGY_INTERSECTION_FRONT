@@ -18,10 +18,15 @@ import { getModels } from "../api/models";
 import { getOntologies } from "../api/ontologies";
 import { getEffectiveModelSettings } from "../api/settings";
 import { getModelVertexTypeProperties } from "../api/models";
-import { previewOperation, saveOperation } from "../api/operations";
+import {
+  getSelectionStats,
+  previewOperation,
+  saveOperation,
+} from "../api/operations";
 import PropertySelection from "../components/PropertySelection";
 import ResultPreview from "../components/ResultPreview";
 import SaveOntologyModal from "../components/SaveOntologyModal";
+import SelectionStatsPanel from "../components/SelectionStatsPanel";
 import type { SaveOntologyFormValues } from "../components/SaveOntologyModal";
 import {
   reset,
@@ -38,6 +43,7 @@ import type {
   PreviewPayload,
   PropertyOption,
   PropertySelectionItem,
+  SelectionStats,
 } from "../types/api";
 
 export default function GeneralizationPage() {
@@ -62,6 +68,10 @@ export default function GeneralizationPage() {
   >([]);
   const [minScore, setMinScore] = useState<number | null>(null);
   const [edgeMode, setEdgeMode] = useState<"induced" | "common">("induced");
+  const [selectionStats, setSelectionStats] = useState<SelectionStats | null>(
+    null,
+  );
+  const [statsLoading, setStatsLoading] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
   const [savedInfo, setSavedInfo] = useState<{ id: string; name: string } | null>(
     null,
@@ -85,6 +95,36 @@ export default function GeneralizationPage() {
     };
   }, [dispatch]);
 
+  useEffect(() => {
+    if (!modelName || selectedIds.length === 0) {
+      return;
+    }
+    let cancelled = false;
+    getSelectionStats({
+      ontology_model_name: modelName,
+      ontology_ids: selectedIds,
+    })
+      .then((stats) => {
+        if (!cancelled) {
+          setSelectionStats(stats);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setSelectionStats(null);
+          dispatch(setError(getErrorMessage(err)));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setStatsLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [modelName, selectedIds, dispatch]);
+
   const allOntologies = useMemo(
     () => [
       ...ontologies.public.map((item) => ({ item, personal: false })),
@@ -105,17 +145,24 @@ export default function GeneralizationPage() {
     setModelName(value);
     setSelectedIds([]);
     setPropertySelection([]);
+    setSelectionStats(null);
+    setStatsLoading(false);
     setSavedInfo(null);
     setEffective(null);
     setPropertiesByType({});
     dispatch(reset());
+    const selectedModel = models.find((model) => model.name === value);
+    if (!selectedModel) {
+      dispatch(setError(`Модель онтологии «${value}» не найдена в списке`));
+      return;
+    }
     try {
       const effectiveSettings = await getEffectiveModelSettings(value);
       setEffective(effectiveSettings);
       const [lists, ...propsLists] = await Promise.all([
         getOntologies(value),
         ...effectiveSettings.vertex_types.map((vertexType) =>
-          getModelVertexTypeProperties(value, vertexType.id),
+          getModelVertexTypeProperties(selectedModel.id, vertexType.id),
         ),
       ]);
       setOntologies(lists);
@@ -240,7 +287,13 @@ export default function GeneralizationPage() {
                   placeholder="Выберите две или более онтологии"
                   options={ontologyOptions}
                   value={selectedIds}
-                  onChange={(values: string[]) => setSelectedIds(values)}
+                  onChange={(values: string[]) => {
+                    setSelectedIds(values);
+                    setSelectionStats(null);
+                    setStatsLoading(values.length > 0);
+                    dispatch(reset());
+                    setSavedInfo(null);
+                  }}
                 />
                 {selectedIds.length > 0 && (
                   <List
@@ -278,6 +331,12 @@ export default function GeneralizationPage() {
                   />
                 )}
               </div>
+              {selectedIds.length > 0 && (
+                <SelectionStatsPanel
+                  stats={selectionStats}
+                  loading={statsLoading}
+                />
+              )}
               <PropertySelection
                 vertexTypes={effective?.vertex_types ?? []}
                 propertiesByType={propertiesByType}
@@ -321,7 +380,18 @@ export default function GeneralizationPage() {
               <Button
                 type="primary"
                 loading={loading}
-                disabled={!modelName || selectedIds.length < 2}
+                disabled={
+                  !modelName ||
+                  selectedIds.length < 2 ||
+                  statsLoading ||
+                  !selectionStats ||
+                  selectionStats.exceeds
+                }
+                title={
+                  selectionStats?.exceeds
+                    ? "Превышен лимит элементов: сузьте набор типов в настройках модели"
+                    : undefined
+                }
                 onClick={() => void handleCompute()}
               >
                 Вычислить
